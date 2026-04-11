@@ -256,6 +256,31 @@ describe("WorktreeManager.create", () => {
     const err = await runFail(create(repoDir, { branch: "main" }));
     expect(err.message).toMatch(/already checked out/i);
   });
+
+  it("removes an orphaned target directory before creating the worktree", async () => {
+    const repoDir = await setupRepo();
+    const orphanPath = join(
+      repoDir,
+      ".sandcastle",
+      "worktrees",
+      "sandcastle-issue-17-relatorios-csv-pdf-historico",
+    );
+
+    await mkdir(orphanPath, { recursive: true });
+    await writeFile(join(orphanPath, "junk.txt"), "orphan");
+
+    const { path, branch } = await run(
+      create(repoDir, {
+        branch: "sandcastle/issue-17-relatorios-csv-pdf-historico",
+      }),
+    );
+
+    expect(branch).toBe("sandcastle/issue-17-relatorios-csv-pdf-historico");
+    expect(path).toBe(orphanPath);
+    await expect(stat(join(path, "junk.txt"))).rejects.toThrow();
+
+    await run(remove(path));
+  });
 });
 
 describe("WorktreeManager.remove", () => {

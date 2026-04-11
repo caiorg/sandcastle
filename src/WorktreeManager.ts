@@ -137,10 +137,28 @@ export const create = (
     }
 
     const worktreePath = join(worktreesDir, worktreeName);
+    const existing = yield* listWorktrees(repoDir);
+    const activeWorktreePaths = new Set(existing.map((wt) => wt.path));
+    const hasOrphanedDir =
+      (yield* fs
+        .exists(worktreePath)
+        .pipe(
+          Effect.mapError((e) => new WorktreeError({ message: e.message })),
+        )) && !activeWorktreePaths.has(worktreePath);
+
+    if (hasOrphanedDir) {
+      yield* fs.remove(worktreePath, { recursive: true, force: true }).pipe(
+        Effect.mapError(
+          (e) =>
+            new WorktreeError({
+              message: `Failed to remove orphaned worktree dir '${worktreePath}': ${e.message}`,
+            }),
+        ),
+      );
+    }
 
     if (opts?.branch) {
       // Proactively detect collision before git produces a confusing error
-      const existing = yield* listWorktrees(repoDir);
       const collision = existing.find((wt) => wt.branch === branch);
       if (collision) {
         yield* Effect.fail(
