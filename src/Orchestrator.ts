@@ -105,9 +105,12 @@ const invokeAgent = (
       }
 
       if (execResult.exitCode !== 0) {
+        const stdout = execResult.stdout.trim();
+        const stderr = execResult.stderr.trim();
+        const details = [stderr, stdout].filter(Boolean).join("\n");
         return yield* Effect.fail(
           new AgentError({
-            message: `${provider.name} exited with code ${execResult.exitCode}:\n${execResult.stderr}`,
+            message: `${provider.name} exited with code ${execResult.exitCode}${details ? `:\n${details}` : ""}`,
           }),
         );
       }

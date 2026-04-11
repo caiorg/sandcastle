@@ -298,7 +298,7 @@ describe("codex factory", () => {
   it("buildPrintCommandFromStdin omits the prompt arg", () => {
     const provider = codex("gpt-5.4-mini");
     expect(provider.buildPrintCommandFromStdin?.()).toBe(
-      "codex exec --json --dangerously-bypass-approvals-and-sandbox -m 'gpt-5.4-mini'",
+      "codex exec --json --dangerously-bypass-approvals-and-sandbox -m 'gpt-5.4-mini' -",
     );
   });
 });

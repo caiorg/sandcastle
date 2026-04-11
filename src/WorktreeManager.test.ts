@@ -305,6 +305,26 @@ describe("WorktreeManager.remove", () => {
     });
     expect(stdout).not.toContain(path);
   });
+
+  it("cleans ignored files before removing the worktree", async () => {
+    const repoDir = await setupRepo();
+    await writeFile(join(repoDir, ".gitignore"), "node_modules/\n");
+    await execAsync('git add .gitignore && git commit -m "add gitignore"', {
+      cwd: repoDir,
+    });
+
+    const { path } = await run(create(repoDir));
+    await mkdir(join(path, "node_modules"), { recursive: true });
+    await writeFile(join(path, "node_modules", "junk.txt"), "junk");
+
+    await run(remove(path));
+
+    await expect(stat(path)).rejects.toThrow();
+    const { stdout } = await execAsync("git worktree list --porcelain", {
+      cwd: repoDir,
+    });
+    expect(stdout).not.toContain(path);
+  });
 });
 
 describe("WorktreeManager.pruneStale", () => {

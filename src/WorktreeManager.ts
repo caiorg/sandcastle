@@ -228,8 +228,21 @@ export const remove = (
 ): Effect.Effect<void, WorktreeError> => {
   // Derive the main repo dir: worktreePath = <repoDir>/.sandcastle/worktrees/<name>
   const repoDir = join(worktreePath, "..", "..", "..");
-  return execGit(["worktree", "remove", "--force", worktreePath], repoDir).pipe(
-    Effect.asVoid,
+  const removeOnce = () =>
+    execGit(["worktree", "remove", "--force", worktreePath], repoDir).pipe(
+      Effect.asVoid,
+    );
+
+  return removeOnce().pipe(
+    Effect.catchAll((error) => {
+      if (!error.message.includes("Directory not empty")) {
+        return Effect.fail(error);
+      }
+
+      return execGit(["clean", "-fdx"], worktreePath).pipe(
+        Effect.andThen(removeOnce()),
+      );
+    }),
   );
 };
 

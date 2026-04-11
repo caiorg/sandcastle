@@ -191,7 +191,7 @@ export const codex = (model: string): AgentProvider => ({
   },
 
   buildPrintCommandFromStdin(): string {
-    return `codex exec --json --dangerously-bypass-approvals-and-sandbox -m ${shellEscape(model)}`;
+    return `codex exec --json --dangerously-bypass-approvals-and-sandbox -m ${shellEscape(model)} -`;
   },
 
   buildInteractiveArgs(_prompt: string): string[] {
